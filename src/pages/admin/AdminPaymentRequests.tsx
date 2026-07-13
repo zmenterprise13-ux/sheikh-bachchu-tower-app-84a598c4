@@ -37,8 +37,12 @@ type RoleRow = { user_id: string; role: string };
 export default function AdminPaymentRequests() {
   const { t, lang } = useLang();
   const { user, role } = useAuth();
+  const isAdmin = role === "admin";
   const canFinalApprove = role === "admin" || role === "manager";
   const isAccountant = role === "accountant";
+  const [editing, setEditing] = useState<PR | null>(null);
+  const [editAmount, setEditAmount] = useState<string>("");
+  const [editSaving, setEditSaving] = useState(false);
   const [rows, setRows] = useState<PR[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<"pending"|"reviewed"|"all"|"approved"|"rejected">("pending");
