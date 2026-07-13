@@ -212,6 +212,32 @@ export default function AdminPaymentRequests() {
     refresh();
   };
 
+  const openEdit = (pr: PR) => {
+    setEditing(pr);
+    setEditAmount(String(pr.amount ?? ""));
+  };
+
+  const saveEdit = async () => {
+    if (!editing) return;
+    const amt = Number(editAmount);
+    if (!Number.isFinite(amt) || amt < 0) {
+      toast.error(lang === "bn" ? "সঠিক অ্যামাউন্ট দিন" : "Enter a valid amount");
+      return;
+    }
+    if (amt === Number(editing.amount)) { setEditing(null); return; }
+    setEditSaving(true);
+    const { error } = await supabase
+      .from("payment_requests")
+      .update({ amount: amt })
+      .eq("id", editing.id)
+      .eq("status", "approved");
+    setEditSaving(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success(lang === "bn" ? "অ্যামাউন্ট আপডেট হয়েছে" : "Amount updated");
+    setEditing(null);
+    refresh();
+  };
+
   const statusLabel = (s: string) =>
     s === "approved" ? (lang === "bn" ? "অনুমোদিত" : "Approved")
     : s === "rejected" ? (lang === "bn" ? "প্রত্যাখ্যাত" : "Rejected")
