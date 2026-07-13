@@ -315,7 +315,19 @@ export default function AdminPaymentRequests() {
                   {pr.note && <div className="text-xs italic mt-0.5">"{pr.note}"</div>}
                   {pr.review_note && <div className="text-xs text-muted-foreground italic mt-0.5">— {pr.review_note}</div>}
                 </div>
-                <div className="font-bold text-foreground">{formatMoney(Number(pr.amount), lang)}</div>
+                <div className="flex items-center gap-2">
+                  <div className="font-bold text-foreground">{formatMoney(Number(pr.amount), lang)}</div>
+                  {isAdmin && pr.status === "approved" && (
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => openEdit(pr)}>
+                          <Pencil className="h-3.5 w-3.5" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>{lang === "bn" ? "অ্যামাউন্ট এডিট করুন" : "Edit amount"}</TooltipContent>
+                    </Tooltip>
+                  )}
+                </div>
               </div>
               {(pr.status === "pending" || pr.status === "reviewed") && (
                 <div className="flex items-center gap-2 flex-wrap pl-14">
