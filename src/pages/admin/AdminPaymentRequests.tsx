@@ -272,7 +272,7 @@ export default function AdminPaymentRequests() {
                   </Tooltip>
                 );
               })}
-            </TooltipProvider>
+            </>
           </div>
         </div>
 
