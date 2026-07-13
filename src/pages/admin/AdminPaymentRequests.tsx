@@ -246,11 +246,13 @@ export default function AdminPaymentRequests() {
 
   return (
     <AppShell>
+     <TooltipProvider delayDuration={150}>
       <div className="space-y-6">
         <div className="flex items-center justify-between flex-wrap gap-3">
           <h1 className="text-2xl sm:text-3xl font-bold text-foreground">{t("paymentRequests")}</h1>
           <div className="flex gap-2 flex-wrap">
-            <TooltipProvider delayDuration={150}>
+            <>
+
               {(["pending","reviewed","approved","rejected","all"] as const).map(f => {
                 const label = f === "reviewed" ? (lang === "bn" ? "অ্যাডমিন অপেক্ষায়" : "Awaiting admin") : (t(f as any) || f);
                 const n = counts[f] ?? 0;
