@@ -357,6 +357,33 @@ export default function AdminPaymentRequests() {
           ))}
         </div>
       </div>
+
+      <Dialog open={!!editing} onOpenChange={(o)=>!o && setEditing(null)}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>{lang === "bn" ? "অ্যামাউন্ট এডিট করুন" : "Edit paid amount"}</DialogTitle>
+            <DialogDescription>
+              {lang === "bn"
+                ? "বিলের পরিশোধিত অংক স্বয়ংক্রিয়ভাবে সমন্বয় হবে।"
+                : "The linked bill's paid amount will be adjusted automatically."}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2">
+            <Label className="text-xs">{lang === "bn" ? "অ্যামাউন্ট" : "Amount"}</Label>
+            <Input type="number" inputMode="decimal" value={editAmount} onChange={(e)=>setEditAmount(e.target.value)} />
+            {editing && (
+              <div className="text-xs text-muted-foreground">
+                {lang === "bn" ? "আগের অ্যামাউন্ট" : "Previous amount"}: {formatMoney(Number(editing.amount), lang)}
+              </div>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={()=>setEditing(null)} disabled={editSaving}>{t("cancel")}</Button>
+            <Button onClick={saveEdit} disabled={editSaving}>{t("save")}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+     </TooltipProvider>
     </AppShell>
   );
 }
