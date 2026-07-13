@@ -7,9 +7,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { CheckCircle2, XCircle, Clock } from "lucide-react";
+import { CheckCircle2, XCircle, Clock, Pencil } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 
 type PR = {
   id: string;
@@ -35,8 +37,12 @@ type RoleRow = { user_id: string; role: string };
 export default function AdminPaymentRequests() {
   const { t, lang } = useLang();
   const { user, role } = useAuth();
+  const isAdmin = role === "admin";
   const canFinalApprove = role === "admin" || role === "manager";
   const isAccountant = role === "accountant";
+  const [editing, setEditing] = useState<PR | null>(null);
+  const [editAmount, setEditAmount] = useState<string>("");
+  const [editSaving, setEditSaving] = useState(false);
   const [rows, setRows] = useState<PR[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<"pending"|"reviewed"|"all"|"approved"|"rejected">("pending");
@@ -206,6 +212,32 @@ export default function AdminPaymentRequests() {
     refresh();
   };
 
+  const openEdit = (pr: PR) => {
+    setEditing(pr);
+    setEditAmount(String(pr.amount ?? ""));
+  };
+
+  const saveEdit = async () => {
+    if (!editing) return;
+    const amt = Number(editAmount);
+    if (!Number.isFinite(amt) || amt < 0) {
+      toast.error(lang === "bn" ? "সঠিক অ্যামাউন্ট দিন" : "Enter a valid amount");
+      return;
+    }
+    if (amt === Number(editing.amount)) { setEditing(null); return; }
+    setEditSaving(true);
+    const { error } = await supabase
+      .from("payment_requests")
+      .update({ amount: amt })
+      .eq("id", editing.id)
+      .eq("status", "approved");
+    setEditSaving(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success(lang === "bn" ? "অ্যামাউন্ট আপডেট হয়েছে" : "Amount updated");
+    setEditing(null);
+    refresh();
+  };
+
   const statusLabel = (s: string) =>
     s === "approved" ? (lang === "bn" ? "অনুমোদিত" : "Approved")
     : s === "rejected" ? (lang === "bn" ? "প্রত্যাখ্যাত" : "Rejected")
@@ -214,11 +246,13 @@ export default function AdminPaymentRequests() {
 
   return (
     <AppShell>
+     <TooltipProvider delayDuration={150}>
       <div className="space-y-6">
         <div className="flex items-center justify-between flex-wrap gap-3">
           <h1 className="text-2xl sm:text-3xl font-bold text-foreground">{t("paymentRequests")}</h1>
           <div className="flex gap-2 flex-wrap">
-            <TooltipProvider delayDuration={150}>
+            <>
+
               {(["pending","reviewed","approved","rejected","all"] as const).map(f => {
                 const label = f === "reviewed" ? (lang === "bn" ? "অ্যাডমিন অপেক্ষায়" : "Awaiting admin") : (t(f as any) || f);
                 const n = counts[f] ?? 0;
@@ -238,7 +272,7 @@ export default function AdminPaymentRequests() {
                   </Tooltip>
                 );
               })}
-            </TooltipProvider>
+            </>
           </div>
         </div>
 
@@ -283,7 +317,19 @@ export default function AdminPaymentRequests() {
                   {pr.note && <div className="text-xs italic mt-0.5">"{pr.note}"</div>}
                   {pr.review_note && <div className="text-xs text-muted-foreground italic mt-0.5">— {pr.review_note}</div>}
                 </div>
-                <div className="font-bold text-foreground">{formatMoney(Number(pr.amount), lang)}</div>
+                <div className="flex items-center gap-2">
+                  <div className="font-bold text-foreground">{formatMoney(Number(pr.amount), lang)}</div>
+                  {isAdmin && pr.status === "approved" && (
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => openEdit(pr)}>
+                          <Pencil className="h-3.5 w-3.5" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>{lang === "bn" ? "অ্যামাউন্ট এডিট করুন" : "Edit amount"}</TooltipContent>
+                    </Tooltip>
+                  )}
+                </div>
               </div>
               {(pr.status === "pending" || pr.status === "reviewed") && (
                 <div className="flex items-center gap-2 flex-wrap pl-14">
@@ -311,6 +357,33 @@ export default function AdminPaymentRequests() {
           ))}
         </div>
       </div>
+
+      <Dialog open={!!editing} onOpenChange={(o)=>!o && setEditing(null)}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>{lang === "bn" ? "অ্যামাউন্ট এডিট করুন" : "Edit paid amount"}</DialogTitle>
+            <DialogDescription>
+              {lang === "bn"
+                ? "বিলের পরিশোধিত অংক স্বয়ংক্রিয়ভাবে সমন্বয় হবে।"
+                : "The linked bill's paid amount will be adjusted automatically."}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2">
+            <Label className="text-xs">{lang === "bn" ? "অ্যামাউন্ট" : "Amount"}</Label>
+            <Input type="number" inputMode="decimal" value={editAmount} onChange={(e)=>setEditAmount(e.target.value)} />
+            {editing && (
+              <div className="text-xs text-muted-foreground">
+                {lang === "bn" ? "আগের অ্যামাউন্ট" : "Previous amount"}: {formatMoney(Number(editing.amount), lang)}
+              </div>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={()=>setEditing(null)} disabled={editSaving}>{t("cancel")}</Button>
+            <Button onClick={saveEdit} disabled={editSaving}>{t("save")}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+     </TooltipProvider>
     </AppShell>
   );
 }
