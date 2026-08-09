@@ -17,6 +17,7 @@ import { residentName } from "@/lib/displayName";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import { InitialsFallback } from "@/components/InitialsFallback";
 import { useAuth } from "@/context/AuthContext";
+import { paymentErrorMessage } from "@/lib/paymentErrors";
 
 type Filter = "all" | FlatStatus;
 
@@ -265,7 +266,7 @@ export default function AdminDues() {
         submitted_by: user?.id,
       });
       setPaySaving(false);
-      if (error) { toast.error(error.message); return; }
+      if (error) { toast.error(paymentErrorMessage(error.message, lang)); return; }
       toast.success(lang === "bn" ? "অ্যাডমিন অনুমোদনের জন্য পাঠানো হয়েছে" : "Sent for admin approval");
       setPaying(null);
       return;
@@ -421,7 +422,7 @@ export default function AdminDues() {
       }));
       const { error } = await supabase.from("payment_requests").insert(inserts);
       setBulkPaySaving(false);
-      if (error) { toast.error(error.message); return; }
+      if (error) { toast.error(paymentErrorMessage(error.message, lang)); return; }
       toast.success(lang === "bn"
         ? `${inserts.length} টি অ্যাডমিন অনুমোদনের জন্য পাঠানো হয়েছে`
         : `${inserts.length} sent for admin approval`);
