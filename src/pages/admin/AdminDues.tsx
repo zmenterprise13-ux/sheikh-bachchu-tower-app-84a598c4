@@ -403,7 +403,9 @@ export default function AdminDues() {
         .in("bill_id", targets.map((b) => b.id))
         .in("status", ["pending", "reviewed"]);
       const blocked = new Set((existing ?? []).map((r: any) => r.bill_id));
-      const filtered = targets.filter((b) => !blocked.has(b.id));
+      const filtered = targets.filter(
+        (b) => !blocked.has(b.id) && Number(b.total) - Number(b.paid_amount) > 0
+      );
       if (filtered.length === 0) {
         setBulkPaySaving(false);
         toast.error(lang === "bn"
