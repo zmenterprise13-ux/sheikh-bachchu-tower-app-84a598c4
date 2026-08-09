@@ -12,6 +12,7 @@ import { useAuth } from "@/context/AuthContext";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { paymentErrorMessage } from "@/lib/paymentErrors";
 
 type PR = {
   id: string;
@@ -202,7 +203,7 @@ export default function AdminPaymentRequests() {
       .eq("id", pr.id)
       .eq("status", pr.status) // <-- only if still in expected state
       .select("id");
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(paymentErrorMessage(error.message, lang)); return; }
     if (!updated || updated.length === 0) {
       toast.error(lang === "bn" ? "এই রিকোয়েস্ট ইতিমধ্যে আপডেট হয়েছে" : "This request was already updated by someone else");
       refresh();
@@ -232,7 +233,7 @@ export default function AdminPaymentRequests() {
       .eq("id", editing.id)
       .eq("status", "approved");
     setEditSaving(false);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(paymentErrorMessage(error.message, lang)); return; }
     toast.success(lang === "bn" ? "অ্যামাউন্ট আপডেট হয়েছে" : "Amount updated");
     setEditing(null);
     refresh();
