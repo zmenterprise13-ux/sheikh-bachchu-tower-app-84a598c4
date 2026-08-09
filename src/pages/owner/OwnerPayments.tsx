@@ -18,6 +18,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useBkashSettings } from "@/hooks/useBkashSettings";
 import { fromDue } from "@/lib/bkashMath";
 import { downloadReceiptPdf } from "@/lib/receiptPdf";
+import { paymentErrorMessage } from "@/lib/paymentErrors";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
 
