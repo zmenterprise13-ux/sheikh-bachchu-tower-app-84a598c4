@@ -130,7 +130,22 @@ export default function OwnerPayments() {
 
   const submit = async () => {
     if (!submitFlatId || !billId || !amount) { toast.error(lang === "bn" ? "সব ফিল্ড পূরণ করুন" : "Fill all fields"); return; }
+    if (submitting) return; // guard against double-click duplicate submits
     setSubmitting(true);
+
+    // Client-side duplicate guard (DB triggers enforce this too)
+    const { data: existing } = await supabase
+      .from("payment_requests")
+      .select("id")
+      .eq("bill_id", billId)
+      .in("status", ["pending", "reviewed"])
+      .limit(1);
+    if (existing && existing.length > 0) {
+      setSubmitting(false);
+      toast.error(paymentErrorMessage("already in progress", lang));
+      return;
+    }
+
     const { error } = await supabase.from("payment_requests").insert({
       bill_id: billId,
       flat_id: submitFlatId,
@@ -140,7 +155,7 @@ export default function OwnerPayments() {
       status: "pending",
     });
     setSubmitting(false);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(paymentErrorMessage(error.message, lang)); return; }
     toast.success(lang === "bn" ? "জমা হয়েছে — অ্যাডমিন রিভিউ করবে" : "Submitted for admin review");
     setOpen(false);
     refresh(flats.map(f => f.id));
