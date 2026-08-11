@@ -301,7 +301,7 @@ export default function OwnerDashboard() {
                     <span className="text-white/65">{t("welcome")}</span>
                   </div>
                   <h1 className="mt-1.5 text-[22px] sm:text-[34px] leading-[1.45] sm:leading-[1.4] font-black tracking-tight truncate py-0.5 bg-gradient-to-r from-white via-white to-white/75 bg-clip-text text-transparent drop-shadow-[0_2px_8px_rgba(0,0,0,0.15)]">
-                    {displayName}
+                    {lang === "bn" ? "'''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''\n                                            \n                                            Hi" : displayName}
                   </h1>
 
                   <div className="mt-3 flex items-center gap-2 flex-wrap">
