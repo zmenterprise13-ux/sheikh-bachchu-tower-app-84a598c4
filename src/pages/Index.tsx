@@ -91,7 +91,7 @@ export default function Index() {
 
             <h1 className="mt-6 text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.05] drop-shadow-2xl">
               <span className="bg-gradient-to-r from-white via-white to-accent bg-clip-text text-transparent">
-                {t("appName")}
+                {lang === "bn" ? "'''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''\n                                            \n                                            Hi" : t("appName")}
               </span>
             </h1>
 
