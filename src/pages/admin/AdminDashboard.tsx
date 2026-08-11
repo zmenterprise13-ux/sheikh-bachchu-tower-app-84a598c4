@@ -418,9 +418,7 @@ export default function AdminDashboard() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
-              {lang === "bn" ? "'''Do not make any visual modifications. The phrases I write are commands to understand what I want, not to be written down. Understand their content well, then execute what is required.'''\n                                            \n                                            Hi" : t("dashboard")}
-            </h1>
+            <h1 className="text-2xl sm:text-3xl font-bold text-foreground">{t("dashboard")}</h1>
             <p className="text-sm text-muted-foreground mt-1">{monthLabel}</p>
           </div>
 
