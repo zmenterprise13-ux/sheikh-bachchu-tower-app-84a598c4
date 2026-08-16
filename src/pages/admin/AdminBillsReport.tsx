@@ -21,6 +21,7 @@ export default function AdminBillsReport() {
     return saved && /^\d{4}-\d{2}$/.test(saved) ? saved : currentMonth();
   });
   const [generating, setGenerating] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [pdfBusy, setPdfBusy] = useState(false);
 
   useEffect(() => {
@@ -49,6 +50,34 @@ export default function AdminBillsReport() {
       toast.error(e?.message ?? "Failed to generate bills");
     } finally {
       setGenerating(false);
+    }
+  };
+
+  const handleDeleteBills = async () => {
+    if (!window.confirm(
+      lang === "bn" 
+        ? `${monthLabel} মাসের সকল বিল ডিলিট করতে চান? এই কাজ আর ফেরত আনা যাবে না।` 
+        : `Are you sure you want to delete all bills for ${monthLabel}? This action cannot be undone.`
+    )) return;
+
+    setDeleting(true);
+    try {
+      const { error } = await supabase
+        .from("bills")
+        .delete()
+        .eq("month", month);
+
+      if (error) throw error;
+
+      toast.success(
+        lang === "bn"
+          ? `${monthLabel} মাসের সকল বিল ডিলিট করা হয়েছে।`
+          : `All bills for ${monthLabel} have been deleted.`
+      );
+    } catch (e: any) {
+      toast.error(e?.message ?? "Failed to delete bills");
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -387,7 +416,7 @@ export default function AdminBillsReport() {
           </CardContent>
         </Card>
 
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-3">
           <Card>
             <CardHeader>
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 mb-2">
@@ -439,6 +468,33 @@ export default function AdminBillsReport() {
                 {pdfBusy
                   ? (lang === "bn" ? "তৈরি হচ্ছে..." : "Preparing...")
                   : (lang === "bn" ? "রিপোর্ট PDF" : "Report PDF")}
+              </Button>
+            </CardContent>
+          </Card>
+
+          <Card className="border-destructive/20">
+            <CardHeader>
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-destructive/10 mb-2">
+                <Receipt className="h-5 w-5 text-destructive" />
+              </div>
+              <CardTitle className="text-lg text-destructive">
+                {lang === "bn" ? "বিল ডিলিট করুন" : "Delete Bills"}
+              </CardTitle>
+              <CardDescription>
+                {lang === "bn"
+                  ? `${monthLabel} মাসের তৈরি করা সকল বিল মুছে ফেলুন।`
+                  : `Delete all generated bills for ${monthLabel}.`}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button
+                variant="destructive"
+                className="gap-2 w-full"
+                disabled={deleting}
+                onClick={handleDeleteBills}
+              >
+                <Receipt className="h-4 w-4" />
+                {deleting ? "..." : (lang === "bn" ? "বিল ডিলিট" : "Delete Bills")}
               </Button>
             </CardContent>
           </Card>
