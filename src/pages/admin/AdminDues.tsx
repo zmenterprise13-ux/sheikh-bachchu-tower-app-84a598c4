@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { StatusBadge, FlatStatus } from "@/components/StatusBadge";
-import { Search, CheckCircle2, Pencil, ChevronLeft, ChevronRight, Layers, Wallet, Bell } from "lucide-react";
+import { Search, CheckCircle2, Pencil, ChevronLeft, ChevronRight, Layers, Wallet, Bell, Trash2 } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
@@ -114,6 +114,7 @@ export default function AdminDues() {
   const [noticeBody, setNoticeBody] = useState<string>("");
   const [noticeScope, setNoticeScope] = useState<"unpaid_partial" | "filtered" | "all">("unpaid_partial");
   const [noticeSending, setNoticeSending] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const openNotice = () => {
     setNoticeTitle(lang === "bn"
@@ -173,6 +174,27 @@ export default function AdminDues() {
     if (error) { toast.error(error.message); return; }
     toast.success(lang === "bn" ? `${rows.length} টি নোটিশ পাঠানো হয়েছে` : `${rows.length} notices sent`);
     setNoticeOpen(false);
+  };
+
+  const deleteBill = async (billId: string, flatNo: string) => {
+    if (!window.confirm(
+      lang === "bn"
+        ? `আপনি কি নিশ্চিত যে ফ্ল্যাট ${flatNo} এর এই বিলটি ডিলিট করতে চান?`
+        : `Are you sure you want to delete the bill for flat ${flatNo}?`
+    )) return;
+
+    setDeletingId(billId);
+    try {
+      const { error } = await supabase.from("bills").delete().eq("id", billId);
+      if (error) throw error;
+      
+      toast.success(lang === "bn" ? "বিলটি ডিলিট করা হয়েছে" : "Bill deleted");
+      setBills(prev => prev.filter(b => b.id !== billId));
+    } catch (e: any) {
+      toast.error(e.message);
+    } finally {
+      setDeletingId(null);
+    }
   };
 
 
@@ -762,6 +784,16 @@ export default function AdminDues() {
                         <Button size="sm" variant="ghost" className="gap-1" onClick={() => setEditing(b)}>
                           <Pencil className="h-3.5 w-3.5" />
                           {lang === "bn" ? "এডিট" : "Edit"}
+                        </Button>
+                        <Button 
+                          size="sm" 
+                          variant="ghost" 
+                          className="gap-1 text-destructive hover:text-destructive hover:bg-destructive/10" 
+                          onClick={() => deleteBill(b.id, flat.flat_no)}
+                          disabled={deletingId === b.id}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          {deletingId === b.id ? "..." : (lang === "bn" ? "ডিলিট" : "Delete")}
                         </Button>
                         {b.status !== "paid" && (
                           <Button size="sm" className="gap-1 bg-success text-success-foreground hover:bg-success/90" onClick={() => openPay(b)}>
