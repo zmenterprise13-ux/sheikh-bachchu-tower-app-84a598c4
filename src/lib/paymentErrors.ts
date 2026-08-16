@@ -24,5 +24,8 @@ export function paymentErrorMessage(raw: string | undefined | null, lang: "bn" |
   if (m.includes("bill not found")) {
     return lang === "bn" ? "বিল খুঁজে পাওয়া যায়নি।" : "Bill not found.";
   }
+  if (m.includes("amount must be greater than zero") || m.includes("zero amount not allowed")) {
+    return lang === "bn" ? "টাকার পরিমাণ ০ এর বেশি হতে হবে।" : "Amount must be greater than zero.";
+  }
   return raw || (lang === "bn" ? "সমস্যা হয়েছে" : "Something went wrong");
 }

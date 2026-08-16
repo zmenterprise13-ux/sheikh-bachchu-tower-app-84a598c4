@@ -130,7 +130,7 @@ export default function OwnerPayments() {
   }, [loading, flats, bills, dueBills, searchParams, setSearchParams]);
 
   const submit = async () => {
-    if (!submitFlatId || !billId || !amount) { toast.error(lang === "bn" ? "সব ফিল্ড পূরণ করুন" : "Fill all fields"); return; }
+    if (!submitFlatId || !billId || amount === "" || isNaN(Number(amount))) { toast.error(lang === "bn" ? "সব ফিল্ড পূরণ করুন" : "Fill all fields"); return; }
     if (submitting) return; // guard against double-click duplicate submits
     setSubmitting(true);
 
