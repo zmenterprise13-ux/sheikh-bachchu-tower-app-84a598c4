@@ -114,6 +114,7 @@ export default function AdminDues() {
   const [noticeBody, setNoticeBody] = useState<string>("");
   const [noticeScope, setNoticeScope] = useState<"unpaid_partial" | "filtered" | "all">("unpaid_partial");
   const [noticeSending, setNoticeSending] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const openNotice = () => {
     setNoticeTitle(lang === "bn"
