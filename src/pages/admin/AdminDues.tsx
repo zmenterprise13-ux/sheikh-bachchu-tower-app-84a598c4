@@ -785,6 +785,16 @@ export default function AdminDues() {
                           <Pencil className="h-3.5 w-3.5" />
                           {lang === "bn" ? "এডিট" : "Edit"}
                         </Button>
+                        <Button 
+                          size="sm" 
+                          variant="ghost" 
+                          className="gap-1 text-destructive hover:text-destructive hover:bg-destructive/10" 
+                          onClick={() => deleteBill(b.id, flat.flat_no)}
+                          disabled={deletingId === b.id}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          {deletingId === b.id ? "..." : (lang === "bn" ? "ডিলিট" : "Delete")}
+                        </Button>
                         {b.status !== "paid" && (
                           <Button size="sm" className="gap-1 bg-success text-success-foreground hover:bg-success/90" onClick={() => openPay(b)}>
                             <CheckCircle2 className="h-3.5 w-3.5" />
