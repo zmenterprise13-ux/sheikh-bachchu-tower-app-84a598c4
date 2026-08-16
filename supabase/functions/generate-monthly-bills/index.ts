@@ -124,7 +124,8 @@ Deno.serve(async (req) => {
 
     const { data: flats, error: flatsErr } = await admin
       .from("flats")
-      .select("id, flat_no, service_charge, gas_bill, parking, eid_bonus");
+      .select("id, flat_no, service_charge, gas_bill, parking, eid_bonus")
+      .neq("flat_no", "SP-2"); // Exclude SP-2 from billing as requested
     if (flatsErr) throw flatsErr;
 
     const today = new Date().toISOString().slice(0, 10);
