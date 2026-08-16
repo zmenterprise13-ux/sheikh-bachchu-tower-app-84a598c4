@@ -176,6 +176,27 @@ export default function AdminDues() {
     setNoticeOpen(false);
   };
 
+  const deleteBill = async (billId: string, flatNo: string) => {
+    if (!window.confirm(
+      lang === "bn"
+        ? `আপনি কি নিশ্চিত যে ফ্ল্যাট ${flatNo} এর এই বিলটি ডিলিট করতে চান?`
+        : `Are you sure you want to delete the bill for flat ${flatNo}?`
+    )) return;
+
+    setDeletingId(billId);
+    try {
+      const { error } = await supabase.from("bills").delete().eq("id", billId);
+      if (error) throw error;
+      
+      toast.success(lang === "bn" ? "বিলটি ডিলিট করা হয়েছে" : "Bill deleted");
+      setBills(prev => prev.filter(b => b.id !== billId));
+    } catch (e: any) {
+      toast.error(e.message);
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
 
   const load = async (targetMonth: string) => {
     setLoading(true);
