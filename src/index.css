@@ -219,8 +219,18 @@
 
   /* Compact A4 layout for the admin monthly report */
   #report-printable {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    overflow: visible !important;
     font-size: 9.5pt !important;
     line-height: 1.25 !important;
+  }
+  body:has(#report-printable) .overflow-x-hidden,
+  body:has(#report-printable) .overflow-hidden,
+  body:has(#report-printable) .overflow-x-auto {
+    overflow: visible !important;
   }
   #report-printable h1 { font-size: 14pt !important; margin: 0 !important; }
   #report-printable h2 { font-size: 12pt !important; margin: 0 0 2mm !important; }
@@ -259,6 +269,21 @@
   #report-printable table { font-size: 8.5pt !important; width: 100% !important; }
   #report-printable th, #report-printable td { padding: 1mm 1.5mm !important; }
   #report-printable svg { max-height: 14px; max-width: 14px; }
+  /* Long report cards and tables must flow across pages instead of being clipped. */
+  #report-printable,
+  #report-printable .overflow-x-auto,
+  #report-printable .overflow-hidden {
+    overflow: visible !important;
+  }
+  #report-printable .rounded-2xl,
+  #report-printable .rounded-xl {
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+  #report-printable table { break-inside: auto !important; page-break-inside: auto !important; }
+  #report-printable thead { display: table-header-group; }
+  #report-printable tfoot { display: table-footer-group; }
+  #report-printable tr { break-inside: avoid; page-break-inside: avoid; }
 
   /* Tighter page margins for the report */
   @page :first { margin: 10mm 10mm 14mm 10mm; }
