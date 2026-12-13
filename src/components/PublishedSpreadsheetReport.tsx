@@ -114,6 +114,7 @@ export function PublishedSpreadsheetReport({ month }: { month: string }) {
   const opening = Number(snap.opening_cash) || 0;
   const flatBuckets = snap.flat_buckets ?? [];
   const grandBilled = flatBuckets.reduce((s, r) => s + r.amount * r.count, 0);
+  const collected = Number(snap.collected) || 0;
   const components: { key: string; label: string }[] = [
     { key: "service_charge", label: t("serviceCharge") },
     { key: "gas_bill", label: t("gasBill") },
@@ -121,7 +122,7 @@ export function PublishedSpreadsheetReport({ month }: { month: string }) {
     { key: "eid_bonus", label: t("eidBonus") },
     { key: "other_charge", label: t("otherCharge") },
   ];
-  const totalCollection = grandBilled + (Number(snap.loan_taken) || 0) + (Number(snap.other_income) || 0);
+  const totalCollection = collected + (Number(snap.loan_taken) || 0) + (Number(snap.other_income) || 0);
   const totalExpense = (Number(snap.expense) || 0) + (Number(snap.loan_repaid) || 0);
   const net = opening + totalCollection - totalExpense;
 
@@ -129,7 +130,7 @@ export function PublishedSpreadsheetReport({ month }: { month: string }) {
   type Row = { label: string; detail?: string; amount: number; bold?: boolean; sub?: boolean; muted?: boolean; category?: boolean; breakdown?: boolean; attachments?: { url: string; type: string | null; description: string }[] };
   const incomeRows: Row[] = [];
   incomeRows.push({ label: lang === "bn" ? "পূর্বের ক্যাশ" : "Opening Cash", amount: opening, bold: true, category: true });
-  incomeRows.push({ label: lang === "bn" ? "মোট বিল × ফ্ল্যাট" : "Total Bill × Flats", amount: grandBilled, bold: true, category: true });
+  incomeRows.push({ label: lang === "bn" ? "বিল আদায়" : "Bill Collection", amount: collected, bold: true, category: true });
   flatBuckets.forEach((r) => {
     incomeRows.push({
       label: `${formatMoney(r.amount, lang)} × ${formatNumber(r.count, lang)}`,
@@ -287,7 +288,7 @@ export function PublishedSpreadsheetReport({ month }: { month: string }) {
             </tr>
           ))}
           <tr className="bg-secondary font-bold">
-            <td className={cellCls}>{lang === "bn" ? "সর্বমোট কালেকশন" : "Total Collection"}</td>
+            <td className={cellCls}>{lang === "bn" ? "সর্বমোট কালেকশন (আদায়)" : "Total Collection (Received)"}</td>
             <td className={cellCls}></td>
             <td className={`${cellCls} ${numCls} text-success`}>{formatMoney(totalCollection, lang)}</td>
             <td className={cellCls}>{lang === "bn" ? "সর্বমোট ব্যয়" : "Total Expense"}</td>

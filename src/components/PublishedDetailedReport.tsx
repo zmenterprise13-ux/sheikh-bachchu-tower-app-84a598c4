@@ -114,6 +114,7 @@ export function PublishedDetailedReport({ month }: { month: string }) {
   const opening = Number(snap.opening_cash) || 0;
   const flatBuckets = snap.flat_buckets ?? [];
   const grandBilled = flatBuckets.reduce((s, r) => s + r.amount * r.count, 0);
+  const collected = Number(snap.collected) || 0;
   const components: { key: string; label: string }[] = [
     { key: "service_charge", label: t("serviceCharge") },
     { key: "gas_bill", label: t("gasBill") },
@@ -121,7 +122,7 @@ export function PublishedDetailedReport({ month }: { month: string }) {
     { key: "eid_bonus", label: t("eidBonus") },
     { key: "other_charge", label: t("otherCharge") },
   ];
-  const totalCollection = grandBilled + (Number(snap.loan_taken) || 0) + (Number(snap.other_income) || 0);
+  const totalCollection = collected + (Number(snap.loan_taken) || 0) + (Number(snap.other_income) || 0);
   const totalExpense = (Number(snap.expense) || 0) + (Number(snap.loan_repaid) || 0);
 
   const publishedAtLabel = snap.published_at
@@ -188,8 +189,8 @@ export function PublishedDetailedReport({ month }: { month: string }) {
             </div>
 
             <div className="flex items-center justify-between pt-3 border-t-2 border-foreground/20">
-              <span className="font-semibold">{lang === "bn" ? "মোট বিল (আয়)" : "Total Billed (Income)"}</span>
-              <span className="font-bold text-success text-lg">{formatMoney(grandBilled, lang)}</span>
+              <span className="font-semibold">{lang === "bn" ? "বিল আদায়" : "Bill Collection"}</span>
+              <span className="font-bold text-success text-lg">{formatMoney(collected, lang)}</span>
             </div>
 
             {Number(snap.loan_taken) > 0 && (
